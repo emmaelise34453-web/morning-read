@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>早读动物园</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        /* Main Display Area */
+        .display-area {
+            height: 400px;
+            background: linear-gradient(180deg, #87CEEB 0%, #B0E0E6 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ground {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 80px;
+            background: linear-gradient(180deg, #90EE90 0%, #98FB98 100%);
+            border-top: 4px solid #7CCD7C;
+        }
+
+        .animal {
+            position: absolute;
+            font-size: 40px;
+            cursor: pointer;
+            user-select: none;
+            animation: fadeIn 0.5s ease-in;
+            transition: transform 0.3s ease;
+            filter: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.3));
+        }
+
+        .animal:hover {
+            transform: scale(1.2);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Control Panel */
+        .control-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .control-section {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .control-section h3 {
+            font-size: 1em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        /* Decibel Display */
+        .decibel-display {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #007bff;
+            margin: 10px 0;
+        }
+
+        .threshold-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .threshold-control input[type="range"] {
+            flex: 1;
+        }
+
+        .threshold-control span {
+            min-width: 50px;
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        /* Timer Display */
+        .timer-display {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #28a745;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        /* Settings Panel */
+        .settings-panel {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            min-width: 400px;
+            max-width: 90%;
+        }
+
+        .settings-panel.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -60%);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%);
+            }
+        }
+
+        .settings-panel h2 {
+            margin-bottom: 20px;
+            color: #333;
+            text-align: center;
+        }
+
+        .setting-group {
+            margin-bottom: 20px;
+        }
+
+        .setting-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .setting-group input[type="range"] {
+            width: 100%;
+        }
+
+        .animal-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .animal-option {
+            font-size: 2em;
+            cursor: pointer;
+            text-align: center;
+            padding: 5px;
+            border-radius: 5px;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .animal-option:hover {
+            background: #f0f0f0;
+        }
+
+        .animal-option.selected {
+            background: #e3f2fd;
+            border: 2px solid #2196F3;
+        }
+
+        .animal-option.unselected {
+            opacity: 0.3;
+        }
+
+        .settings-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .settings-buttons .btn {
+            flex: 1;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+
+        .overlay.show {
+            display: block;
+        }
+
+        /* Microphone Status */
+        .mic-status {
+            font-size: 0.9em;
+            margin-top: 5px;
+            padding: 5px;
+            border-radius: 5px;
+        }
+
+        .mic-status.active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .mic-status.inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .control-panel {
+                grid-template-columns: 1fr;
+            }
+
+            .animal-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🌟 早读动物园 🌟</h1>
+            <p>大声朗读，让动物朋友们来听吧！</p>
+        </div>
+
+        <!-- Main Display Area -->
+        <div class="display-area" id="displayArea">
+            <div class="ground"></div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <!-- Left: Decibel Control -->
+            <div class="control-section">
+                <h3>🎤 麦克风音量</h3>
+                <div class="decibel-display">
+                    <span id="currentDecibel">0</span> dB
+                </div>
+                <div class="threshold-control">
+                    <label>阈值:</label>
+                    <input type="range" id="thresholdSlider" min="0" max="100" value="50">
+                    <span id="thresholdValue">50</span>
+                </div>
+                <div class="mic-status inactive" id="micStatus">
+                    点击开始按钮激活麦克风
+                </div>
+            </div>
+
+            <!-- Center: Timer -->
+            <div class="control-section">
+                <h3>⏱️ 朗读时间</h3>
+                <div class="timer-display" id="timerDisplay">00:00</div>
+            </div>
+
+            <!-- Right: Controls -->
+            <div class="control-section">
+                <h3>🎮 控制</h3>
+                <div class="button-group">
+                    <button class="btn btn-success" id="startBtn">▶ 开始</button>
+                    <button class="btn btn-danger" id="pauseBtn">⏸ 暂停</button>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" id="settingsBtn">⚙ 设置</button>
+                    <button class="btn btn-danger" id="resetBtn">🔄 重置</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Panel -->
+    <div class="overlay" id="overlay"></div>
+    <div class="settings-panel" id="settingsPanel">
+        <h2>⚙️ 设置</h2>
+
+        <div class="setting-group">
+            <label>动物生成速度: <span id="speedValue">5</span> 秒</label>
+            <input type="range" id="speedSlider" min="1" max="60" value="5">
+        </div>
+
+        <div class="setting-group">
+            <label>选择动物种类:</label>
+            <div class="animal-grid" id="animalGrid">
+                <!-- Animals will be populated by JavaScript -->
+            </div>
+            <div class="button-group" style="margin-top: 10px;">
+                <button class="btn btn-primary" id="selectAllBtn">全选</button>
+                <button class="btn btn-danger" id="deselectAllBtn">全不选</button>
+            </div>
+        </div>
+
+        <div class="settings-buttons">
+            <button class="btn btn-success" id="saveSettingsBtn">💾 保存</button>
+            <button class="btn btn-danger" id="cancelSettingsBtn">❌ 取消</button>
+        </div>
+    </div>
+
+    <script>
+        // App State
+        const state = {
+            isRunning: false,
+            timerInterval: null,
+            audioContext: null,
+            analyser: null,
+            microphone: null,
+            dataArray: null,
+            animationFrame: null,
+            elapsedTime: 0,
+            currentDecibel: 0,
+            threshold: 50,
+            animalGenerationSpeed: 5,
+            lastAnimalTime: 0,
+            selectedAnimals: new Set(),
+            allAnimals: ['🐶', '🐱', '🐰', '🐻', '🐨', '🦊', '🦁', '🐐', '🐷', '🐸', '🐔', '🐧', '🦆', '🦉', '🦇', '🐺', '🐗', '🐴', '🦄', '🐝']
+        };
+
+        // DOM Elements
+        const elements = {
+            displayArea: document.getElementById('displayArea'),
+            currentDecibel: document.getElementById('currentDecibel'),
+            thresholdSlider: document.getElementById('thresholdSlider'),
+            thresholdValue: document.getElementById('thresholdValue'),
+            timerDisplay: document.getElementById('timerDisplay'),
+            startBtn: document.getElementById('startBtn'),
+            pauseBtn: document.getElementById('pauseBtn'),
+            settingsBtn: document.getElementById('settingsBtn'),
+            resetBtn: document.getElementById('resetBtn'),
+            settingsPanel: document.getElementById('settingsPanel'),
+            overlay: document.getElementById('overlay'),
+            speedSlider: document.getElementById('speedSlider'),
+            speedValue: document.getElementById('speedValue'),
+            animalGrid: document.getElementById('animalGrid'),
+            selectAllBtn: document.getElementById('selectAllBtn'),
+            deselectAllBtn: document.getElementById('deselectAllBtn'),
+            saveSettingsBtn: document.getElementById('saveSettingsBtn'),
+            cancelSettingsBtn: document.getElementById('cancelSettingsBtn'),
+            micStatus: document.getElementById('micStatus')
+        };
+
+        // Initialize App
+        function init() {
+            loadSettings();
+            populateAnimalGrid();
+            setupEventListeners();
+            updateDisplay();
+        }
+
+        // Load settings from localStorage
+        function loadSettings() {
+            const saved = localStorage.getItem('morningReadSettings');
+            if (saved) {
+                const settings = JSON.parse(saved);
+                state.threshold = settings.threshold || 50;
+                state.animalGenerationSpeed = settings.animalGenerationSpeed || 5;
+                state.selectedAnimals = new Set(settings.selectedAnimals || state.allAnimals);
+            } else {
+                state.selectedAnimals = new Set(state.allAnimals);
+            }
+        }
+
+        // Save settings to localStorage
+        function saveSettings() {
+            const settings = {
+                threshold: state.threshold,
+                animalGenerationSpeed: state.animalGenerationSpeed,
+                selectedAnimals: Array.from(state.selectedAnimals)
+            };
+            localStorage.setItem('morningReadSettings', JSON.stringify(settings));
+        }
+
+        // Populate animal selection grid
+        function populateAnimalGrid() {
+            elements.animalGrid.innerHTML = '';
+            state.allAnimals.forEach(animal => {
+                const div = document.createElement('div');
+                div.className = 'animal-option' + (state.selectedAnimals.has(animal) ? ' selected' : ' unselected');
+                div.textContent = animal;
+                div.addEventListener('click', () => toggleAnimal(animal, div));
+                elements.animalGrid.appendChild(div);
+            });
+        }
+
+        // Toggle animal selection
+        function toggleAnimal(animal, element) {
+            if (state.selectedAnimals.has(animal)) {
+                state.selectedAnimals.delete(animal);
+                element.classList.remove('selected');
+                element.classList.add('unselected');
+            } else {
+                state.selectedAnimals.add(animal);
+                element.classList.remove('unselected');
+                element.classList.add('selected');
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Start button
+            elements.startBtn.addEventListener('click', startApp);
+
+            // Pause button
+            elements.pauseBtn.addEventListener('click', pauseApp);
+
+            // Reset button
+            elements.resetBtn.addEventListener('click', resetApp);
+
+            // Settings button
+            elements.settingsBtn.addEventListener('click', showSettings);
+
+            // Threshold slider
+            elements.thresholdSlider.addEventListener('input', (e) => {
+                state.threshold = parseInt(e.target.value);
+                elements.thresholdValue.textContent = state.threshold;
+            });
+
+            // Speed slider
+            elements.speedSlider.addEventListener('input', (e) => {
+                state.animalGenerationSpeed = parseInt(e.target.value);
+                elements.speedValue.textContent = state.animalGenerationSpeed;
+            });
+
+            // Settings panel buttons
+            elements.saveSettingsBtn.addEventListener('click', saveAndCloseSettings);
+            elements.cancelSettingsBtn.addEventListener('click', hideSettings);
+            elements.selectAllBtn.addEventListener('click', selectAllAnimals);
+            elements.deselectAllBtn.addEventListener('click', deselectAllAnimals);
+            elements.overlay.addEventListener('click', hideSettings);
+        }
+
+        // Start the app
+        async function startApp() {
+            if (state.isRunning) return;
+
+            try {
+                // Request microphone access
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+                // Create audio context
+                state.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                state.analyser = state.audioContext.createAnalyser();
+                state.microphone = state.audioContext.createMediaStreamSource(stream);
+                state.microphone.connect(state.analyser);
+
+                state.analyser.fftSize = 256;
+                const bufferLength = state.analyser.frequencyBinCount;
+                state.dataArray = new Uint8Array(bufferLength);
+
+                state.isRunning = true;
+                elements.startBtn.disabled = true;
+                elements.pauseBtn.disabled = false;
+                elements.micStatus.classList.remove('inactive');
+                elements.micStatus.classList.add('active');
+                elements.micStatus.textContent = '麦克风已激活';
+
+                // Start timer
+                state.timerInterval = setInterval(updateTimer, 1000);
+
+                // Start monitoring audio
+                monitorAudio();
+
+            } catch (err) {
+                alert('无法访问麦克风: ' + err.message);
+                console.error('Microphone access error:', err);
+            }
+        }
+
+        // Pause the app
+        function pauseApp() {
+            if (!state.isRunning) return;
+
+            state.isRunning = false;
+            elements.startBtn.disabled = false;
+            elements.pauseBtn.disabled = true;
+            elements.micStatus.classList.remove('active');
+            elements.micStatus.classList.add('inactive');
+            elements.micStatus.textContent = '已暂停';
+
+            // Stop timer
+            clearInterval(state.timerInterval);
+
+            // Stop audio monitoring
+            if (state.animationFrame) {
+                cancelAnimationFrame(state.animationFrame);
+            }
+
+            // Stop microphone
+            if (state.microphone) {
+                state.microphone.disconnect();
+            }
+            if (state.audioContext) {
+                state.audioContext.close();
+            }
+        }
+
+        // Reset the app
+        function resetApp() {
+            pauseApp();
+            state.elapsedTime = 0;
+            state.currentDecibel = 0;
+            elements.displayArea.innerHTML = '<div class="ground"></div>';
+            updateDisplay();
+        }
+
+        // Monitor audio levels
+        function monitorAudio() {
+            if (!state.isRunning) return;
+
+            state.animationFrame = requestAnimationFrame(monitorAudio);
+
+            state.analyser.getByteFrequencyData(state.dataArray);
+
+            // Calculate average volume
+            let sum = 0;
+            for (let i = 0; i < state.dataArray.length; i++) {
+                sum += state.dataArray[i];
+            }
+            const average = sum / state.dataArray.length;
+
+            // Convert to decibel-like scale (0-100)
+            state.currentDecibel = Math.round((average / 255) * 100);
+            elements.currentDecibel.textContent = state.currentDecibel;
+
+            // Generate animal if threshold exceeded and enough time has passed
+            const now = Date.now();
+            if (state.currentDecibel > state.threshold &&
+                now - state.lastAnimalTime >= state.animalGenerationSpeed * 1000) {
+                generateAnimal();
+                state.lastAnimalTime = now;
+            }
+        }
+
+        // Generate a random animal
+        function generateAnimal() {
+            if (state.selectedAnimals.size === 0) return;
+
+            const animals = Array.from(state.selectedAnimals);
+            const animal = animals[Math.floor(Math.random() * animals.length)];
+
+            const animalEl = document.createElement('div');
+            animalEl.className = 'animal';
+            animalEl.textContent = animal;
+
+            // Random size between 30-60px
+            const size = Math.floor(Math.random() * 30) + 30;
+            animalEl.style.fontSize = size + 'px';
+
+            // Random position within display area
+            const maxX = elements.displayArea.clientWidth - 60;
+            const maxY = elements.displayArea.clientHeight - 100;
+            const x = Math.floor(Math.random() * maxX);
+            const y = Math.floor(Math.random() * maxY);
+
+            animalEl.style.left = x + 'px';
+            animalEl.style.top = y + 'px';
+
+            // Add click to remove
+            animalEl.addEventListener('click', () => {
+                animalEl.style.animation = 'fadeOut 0.3s ease';
+                setTimeout(() => animalEl.remove(), 300);
+            });
+
+            elements.displayArea.appendChild(animalEl);
+
+            // Remove after some time to prevent too many animals
+            setTimeout(() => {
+                if (animalEl.parentElement) {
+                    animalEl.style.animation = 'fadeOut 0.5s ease';
+                    setTimeout(() => animalEl.remove(), 500);
+                }
+            }, 10000);
+        }
+
+        // Update timer display
+        function updateTimer() {
+            state.elapsedTime++;
+            updateDisplay();
+        }
+
+        // Update display
+        function updateDisplay() {
+            const minutes = Math.floor(state.elapsedTime / 60);
+            const seconds = state.elapsedTime % 60;
+            elements.timerDisplay.textContent =
+                String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+        }
+
+        // Show settings panel
+        function showSettings() {
+            elements.settingsPanel.classList.add('show');
+            elements.overlay.classList.add('show');
+            populateAnimalGrid();
+            elements.speedSlider.value = state.animalGenerationSpeed;
+            elements.speedValue.textContent = state.animalGenerationSpeed;
+        }
+
+        // Hide settings panel
+        function hideSettings() {
+            elements.settingsPanel.classList.remove('show');
+            elements.overlay.classList.remove('show');
+        }
+
+        // Save and close settings
+        function saveAndCloseSettings() {
+            state.threshold = parseInt(elements.thresholdSlider.value);
+            state.animalGenerationSpeed = parseInt(elements.speedSlider.value);
+            saveSettings();
+            hideSettings();
+        }
+
+        // Select all animals
+        function selectAllAnimals() {
+            state.allAnimals.forEach(animal => state.selectedAnimals.add(animal));
+            populateAnimalGrid();
+        }
+
+        // Deselect all animals
+        function deselectAllAnimals() {
+            state.selectedAnimals.clear();
+            populateAnimalGrid();
+        }
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
